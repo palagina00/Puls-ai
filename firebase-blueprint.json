@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Core user settings, stats, and preferences.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "activityLevel": { "type": "string" },
+        "fitnessGoals": { "type": "array" },
+        "medicalInfo": { "type": "string" },
+        "dietaryPreferences": { "type": "object" },
+        "trainingDays": { "type": "number" }
+      },
+      "required": ["name", "weight", "height"]
+    },
+    "FitnessPlan": {
+      "title": "Fitness Plan",
+      "description": "Generated AI nutrition and workout strategy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "summary": { "type": "string" },
+        "nutritionPlan": { "type": "object" },
+        "workoutPlan": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "summary"]
+    },
+    "FoodLog": {
+      "title": "Food Log Entry",
+      "description": "Daily nutrition tracking entries.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "foodName": { "type": "string" },
+        "calories": { "type": "number" },
+        "amount": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "foodName"]
+    },
+    "WorkoutLog": {
+      "title": "Workout Log Entry",
+      "description": "Daily physical activity tracking entries.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "duration": { "type": "string" },
+        "intensity": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User specific settings."
+    },
+    "/users/{userId}/plans/{planId}": {
+      "schema": "FitnessPlan",
+      "description": "History of generated plans."
+    },
+    "/users/{userId}/foodLogs/{logId}": {
+      "schema": "FoodLog",
+      "description": "Logged meals for the user."
+    },
+    "/users/{userId}/workoutLogs/{logId}": {
+      "schema": "WorkoutLog",
+      "description": "Logged workouts for the user."
+    }
+  }
+}

@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation Schemas
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['name', 'weight', 'height']) 
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.weight is number && data.weight > 0 && data.weight < 500
+        && data.height is number && data.height > 0 && data.height < 300;
+    }
+
+    function isValidFitnessPlan(data) {
+      return data.keys().hasAll(['userId', 'summary'])
+        && data.userId == request.auth.uid
+        && data.summary is string && data.summary.size() <= 5000;
+    }
+
+    function isValidFoodLog(data) {
+      return data.keys().hasAll(['userId', 'foodName', 'calories'])
+        && data.userId == request.auth.uid
+        && data.foodName is string && data.foodName.size() <= 200
+        && data.calories is number && data.calories >= 0;
+    }
+
+    function isValidWorkoutLog(data) {
+      return data.keys().hasAll(['userId', 'type', 'duration'])
+        && data.userId == request.auth.uid
+        && data.type is string && data.type.size() <= 200;
+    }
+
+    // Collection Rules
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      
+      match /plans/{planId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidFitnessPlan(request.resource.data);
+      }
+
+      match /foodLogs/{logId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidFoodLog(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /workoutLogs/{logId} {
+        allow list, get: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidWorkoutLog(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
